@@ -1,9 +1,9 @@
 # Solution for challenge #6: "LeakLens", a spend-leak finder for NCBA procurement
 
-## One-line pitch
+## One-liner
 LeakLens reads NCBA's invoices, contracts and licence lists. Fixed rules find duplicate payments, overlapping vendors, unused seats and risky contracts, and AI explains each finding and drafts the fix. Nothing is paid, held or cancelled without a manager's approval.
 
-## The problem (the opening hook)
+## The problem
 NCBA's operating costs increased by 17% to KES 37.5 billion in FY2025, while its cost-to-income ratio remains above its 45% target. Potential losses from duplicate payments, erroneous transactions and unused software licences further increase unnecessary expenditure. However, procurement and accounts payable teams still rely on manual processes and periodic audits to identify these issues, often after payments have been made. This creates an opportunity for an automated solution that monitors vendor spending, detects errors and identifies unnecessary costs before money is lost.
 
 ## Users
@@ -25,7 +25,7 @@ CSV / ERP export ─► Normalise ─► RULES ENGINE (decides) ─► Findings 
 2. Explain each finding in plain English.
 3. Draft the email to the vendor or the cancellation request.
 
-## The 6 detectors (one per phrase in the challenge brief)
+## The 6 detectors
 | # | Detector | Rule (deterministic) | Brief wording it covers |
 |---|---|---|---|
 | D1 | **Duplicate invoice** | Same vendor and amount within 45 days; **or** invoice numbers that match fuzzily (INV-0042 vs INV42); **or** the same amount paid to two vendor records that share a bank account or KRA PIN. Check the **KRA eTIMS invoice number** first, because a repeated eTIMS number means a certain duplicate. | duplicate subscriptions |
@@ -37,7 +37,7 @@ CSV / ERP export ─► Normalise ─► RULES ENGINE (decides) ─► Findings 
 
 Each finding stores: `id, detector, vendor, kes_impact, confidence, evidence[], explanation, suggested_action, status (open/approved/rejected), approver, timestamp`.
 
-## Fake data (generated with deliberately planted leaks, so the demo numbers are fixed)
+## Fake data 
 - **12 months of data:** about 5,000 invoices, about 200 vendors, 25 contracts as text, and 15 software licences with usage.
 - **Planted leaks:**
   - 9 duplicate invoices, including one with a repeated eTIMS number and one paid to two vendor records sharing a bank account
@@ -58,20 +58,7 @@ Each finding stores: `id, detector, vendor, kes_impact, confidence, evidence[], 
  "suggested_action":"Request a credit note and hold future payments until it is resolved.","status":"open"}
 ```
 
-## Demo flow (5 screens, about 3 minutes)
-1. **Load the data.** Show "12 months of accounts-payable data: 4,812 invoices, 214 vendors, 25 contracts", then press **Scan**.
-2. **This is the AHA moment.** The headline reads **"KES 41.2m avoidable spend found in 12 seconds"**, broken down by detector, with a separate "3 high-risk vendors" counter. Say out loud that the data is illustrative.
-3. **Open a duplicate.** Show the two invoices side by side, with the matching eTIMS number highlighted and the AI's plain-English reason underneath.
-4. **Show licences and overlaps.**
-   - 3 video tools: keep one and save KES X a year.
-   - 1,400 idle seats: cancel them at renewal.
-   - Contract alert: "Auto-renews in 23 days. The notice deadline is in 8."
-5. **Take action.**
-   - Show the AI-drafted email to the vendor.
-   - Press **"Hold payment"**. It needs the procurement manager's approval (switch role in the app), then writes an entry to the audit log.
-   - The vendor risk card shows "No data-protection clause. Request an addendum."
-
-## Theme mapping (one slide)
+## Theme mapping 
 | Verb | What LeakLens does | Before → after (illustrative) |
 |---|---|---|
 | **Reuse** | Reuses existing ERP and accounts-payable exports, contract PDFs, licence admin reports and KRA eTIMS data. No new system of record. | No new data entry. |
@@ -103,13 +90,3 @@ Each finding stores: `id, detector, vendor, kes_impact, confidence, evidence[], 
    - It's illustrative data with planted leaks.
    - The real-world range comes from APQC: 0.8–2% of disbursements lost to duplicates or errors.
    - The pilot would measure NCBA's actual figure over 3 months of past accounts-payable data, at zero risk because it reads data only.
-
-## Build plan: 4 people, Streamlit for speed
-| Who | Task | Time |
-|---|---|---|
-| **A: data** | Python script that generates `invoices.csv, vendors.csv, contracts/*.txt, licences.csv` with the planted leaks (Faker plus Kenyan vendor names) | 45 min |
-| **B: engine** | `detectors.py`: D1–D6 in pandas, returning a findings DataFrame with KES impact. Unit-check it finds every planted leak. | 75 min |
-| **C: UI + LLM** | Streamlit app: headline, detector tabs, duplicate side-by-side view, approve button with audit log. LLM prompts to explain findings, draft vendor emails and extract contract clauses. Cache LLM outputs so the demo can't fail. | 90 min |
-| **D: pitch** | 7 slides (hook with the CIR figure → problem → demo → theme mapping → why NCBA and scale → compliance → ask), **record a backup demo video** at the end, and rehearse | ongoing |
-
-**Plan to cut if time runs short:** keep D1, D2, D3 and the approval step, and turn D4–D6 into static cards.
